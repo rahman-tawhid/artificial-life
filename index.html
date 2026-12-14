@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Artificial Life · Visual Stories</title>
+    <meta
+      name="description"
+      content="Four colors of particles, one table of rules, and shapes that form on their own. Watch them, change the rules, and see where the same mechanisms appear in cells, chemistry and robot swarms."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <meta name="theme-color" content="#05070b" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Visual Stories" />
+    <meta property="og:title" content="Artificial Life: An Interactive Particle Simulation" />
+    <meta
+      property="og:description"
+      content="Four colors of particles, one table of rules, and shapes that form on their own. Watch them, change the rules, and see where the same mechanisms appear in cells, chemistry and robot swarms."
+    />
+    <meta property="og:url" content="https://rahman-tawhid.github.io/artificial-life/" />
+    <meta property="og:image" content="https://rahman-tawhid.github.io/artificial-life/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The Artificial Life title beside the round dish, where amber, jade, rose and blue particles form ribbons."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="apple-mobile-web-app-title" content="Artificial Life" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.35">
+            <ellipse cx="20" cy="20" rx="18" ry="8" transform="rotate(-30 20 20)" />
+            <ellipse cx="20" cy="20" rx="18" ry="8" transform="rotate(30 20 20)" />
+            <ellipse cx="20" cy="20" rx="8" ry="18" />
+          </g>
+          <circle cx="20" cy="20" r="2.5" fill="currentColor" />
+        </svg>
+        Visual Stories
+      </div>
+      <nav aria-label="Mode">
+        <button data-mode="experience">Experience</button>
+        <button data-mode="understand">Understand</button>
+        <button data-mode="experiment">Experiment</button>
+        <button data-mode="implications">Implications</button>
+      </nav>
+      <button id="about" aria-label="Field notes" data-icon="info">Field notes</button>
+    </header>
+    <main>
+      <section id="experience" class="panel" aria-label="Experience">
+        <p class="kicker">
+          No. 004
+          <i></i>
+          Emergence
+        </p>
+        <h1>
+          Artificial
+          <br />
+          <em>Life</em>
+        </h1>
+        <p class="intro">
+          Four colors, each following a handful of rules. Where does the shape come from?
+        </p>
+        <div class="gallery">
+          <p class="micro">Choose a pattern</p>
+          <div id="samples" role="group" aria-label="Patterns"></div>
+          <div aria-live="polite">
+            <h2 id="scene"></h2>
+            <p id="caption"></p>
+          </div>
+        </div>
+      </section>
+      <section id="understand" class="panel" hidden aria-label="Understand">
+        <p class="kicker" id="chapter"></p>
+        <div aria-live="polite">
+          <h2 id="storytitle"></h2>
+          <p id="storytext"></p>
+        </div>
+        <div id="example"></div>
+        <p id="prompt"></p>
+        <div class="row">
+          <button id="prev" data-icon="left" aria-label="Previous chapter"></button>
+          <button id="next" class="primary"></button>
+        </div>
+      </section>
+      <section id="implications" class="panel" hidden aria-label="Implications">
+        <p class="kicker" id="part"></p>
+        <h2 id="parttitle"></h2>
+        <p id="parttext"></p>
+        <div id="evidence">
+          <p class="micro" id="evidencelabel"></p>
+          <p id="evidencetext"></p>
+          <p id="sources"></p>
+        </div>
+        <p id="partprompt"></p>
+        <div class="row">
+          <button id="pprev" data-icon="left" aria-label="Previous part"></button>
+          <button id="pnext" class="primary"></button>
+        </div>
+      </section>
+      <section id="experiment" class="panel" hidden aria-label="Experiment">
+        <div class="row">
+          <h2>Experiment</h2>
+          <button id="random" data-icon="shuffle">Shuffle</button>
+        </div>
+        <label>
+          Pattern
+          <select id="preset">
+            <option value="custom" disabled>Custom</option>
+          </select>
+        </label>
+        <p class="hint">
+          Read across each row. Positive values pull that color toward its neighbor. Negative values
+          push it away.
+        </p>
+        <div id="matrix" role="group" aria-label="Response of each row to each column"></div>
+        <label>
+          Reach
+          <input id="radius" type="range" min="0.035" max="0.14" step="0.005" />
+          <output id="rval" for="radius"></output>
+        </label>
+        <label>
+          Damping
+          <input id="drag" type="range" min="1" max="9" step=".5" />
+          <output id="dval" for="drag"></output>
+        </label>
+        <label>
+          Population
+          <select id="population">
+            <option>600</option>
+            <option>1200</option>
+            <option>1500</option>
+            <option>1800</option>
+            <option>3000</option>
+          </select>
+        </label>
+        <label>
+          Boundary
+          <select id="boundary">
+            <option value="dish">Round dish</option>
+            <option value="wrap">Wraparound square</option>
+          </select>
+        </label>
+        <label>
+          Seed
+          <input type="number" min="0" max="4294967295" step="1" id="seed" />
+        </label>
+        <p role="status" id="notice"></p>
+      </section>
+      <section id="stage" aria-label="Particle field">
+        <div class="scope">
+          <canvas
+            id="view"
+            width="1200"
+            height="1200"
+            aria-label="Particle simulation"
+            aria-describedby="description"
+          ></canvas>
+          <div class="ticks" aria-hidden="true"></div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <span id="description" class="sr"></span>
+      </section>
+      <div class="toolbar">
+        <div class="transport">
+          <button id="pause" class="primary"></button>
+          <button id="step" data-icon="step" aria-label="Step one tick"></button>
+          <button id="reset" data-icon="reset" aria-label="Reset to seed"></button>
+          <select id="rate" aria-label="Playback speed">
+            <option value=".25">¼×</option>
+            <option value=".5">½×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+          <span class="time">
+            <span id="clock"></span>
+            <small id="actual"></small>
+          </span>
+        </div>
+        <div class="metrics">
+          <div>
+            <span>Particles</span>
+            <strong id="count"></strong>
+          </div>
+          <div>
+            <span>Mixing</span>
+            <strong id="mix"></strong>
+          </div>
+          <div>
+            <span>Neighbors</span>
+            <strong id="neighbors"></strong>
+          </div>
+          <div>
+            <span>Mean speed</span>
+            <strong id="speed"></strong>
+          </div>
+        </div>
+        <div class="tools">
+          <button id="trails" aria-label="Trails" data-icon="trail" aria-pressed="true">
+            Trails
+          </button>
+          <button id="export" data-icon="download" aria-label="Download PNG"></button>
+          <button
+            id="expand"
+            data-icon="expand"
+            aria-label="Focus on the simulation"
+            aria-pressed="false"
+          ></button>
+        </div>
+      </div>
+    </main>
+    <dialog id="notes" aria-labelledby="noteTitle">
+      <form method="dialog">
+        <button data-icon="close" aria-label="Close field notes" autofocus></button>
+      </form>
+      <p class="kicker">Visual Stories · 004</p>
+      <h2 id="noteTitle">Field notes</h2>
+      <article>
+        <h3>What makes a shape?</h3>
+        <p>
+          Each dot feels its neighbors. Inside 22% of its reach, it pushes every color away. Farther
+          out, each pair follows the number in the table. The response peaks at 61% of reach and
+          falls to zero at the edge. Two particles can respond differently to each other.
+        </p>
+        <p>
+          A soft rim nudges particles inward and a hard edge reflects them. In the square, particles
+          cross from one side to the other. Damping slows each particle. Its speed cannot exceed
+          0.35 field widths per simulation second.
+        </p>
+        <h3>Reading the field</h3>
+        <p>
+          Mixing is the share of neighboring pairs with different colors. Neighbors counts how many
+          particles lie within reach, on average. Both measurements sample the first 120 particles
+          as observers. Mean speed covers every particle, in field widths per simulation second.
+        </p>
+        <p>
+          The opening patterns start three simulation seconds in. Reset starts at zero. Pause and
+          use Step to advance by 1/60 of a second. Trails show recent paths and have no effect on
+          motion. Dense fields can run slower than the selected speed. The clock shows simulated
+          time.
+        </p>
+        <h3>Repeating a run</h3>
+        <p>
+          In Experiment, keep the same seed, population, boundary, reach, damping and table. Reset
+          and run for the same number of ticks. Changing the table mid-run changes its history.
+          Reloading clears your edits.
+        </p>
+        <h3>Origins</h3>
+        <p>
+          This model explores collective motion. It has no reproduction or heredity. Jeffrey
+          Ventrella’s
+          <a href="https://www.ventrella.com/Clusters/" target="_blank" rel="noopener noreferrer">
+            Clusters
+          </a>
+          inspired Tom Mohr’s
+          <a href="https://particle-life.com/" target="_blank" rel="noopener noreferrer">
+            Particle Life
+          </a>
+          . Craig Reynolds’
+          <a href="https://www.red3d.com/cwr/boids/" target="_blank" rel="noopener noreferrer">
+            Boids
+          </a>
+          offers a different example in which neighbors also align their headings.
+        </p>
+      </article>
+    </dialog>
+    <script src="engine.js"></script>
+    <script src="field.js"></script>
+    <script src="specimens.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
